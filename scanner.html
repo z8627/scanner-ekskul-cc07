@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Scanner Kamera Live - Ekskul SDN Cipinang Cempedak 07</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --blue-950: #0b2550;
+      --blue-900: #10326b;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --yellow-400: #facc15;
+      --yellow-100: #fef9c3;
+      --green-700: #15803d;
+      --green-100: #dcfce7;
+      --amber-700: #b45309;
+      --amber-100: #fef3c7;
+      --red-700: #b91c1c;
+      --red-100: #fee2e2;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--slate-100);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .topbar {
+      background: var(--blue-900);
+      color: var(--white);
+      padding: 12px 16px;
+      border-bottom: 4px solid var(--yellow-400);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      background: var(--white);
+      border-radius: 8px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--yellow-400);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: var(--blue-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .grid .field { margin-bottom: 0; }
+    label { font-size: 0.78rem; font-weight: 600; color: var(--slate-700); }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--white);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue-700);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
+    .btn-primary { background: var(--blue-700); color: var(--white); }
+    .btn-yellow { background: var(--yellow-400); color: var(--blue-950); }
+    .btn-danger { background: var(--red-700); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--blue-900); border: 1px solid var(--slate-300); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--yellow-100);
+      color: #854d0e;
+      border: 1px solid var(--yellow-400);
+      white-space: nowrap;
+    }
+
+    #readerWrap {
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      border: 3px solid var(--blue-900);
+    }
+    #reader {
+      width: 100%;
+    }
+    #reader video {
+      border-radius: 6px;
+    }
+
+    .status-box {
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .st-info { background: var(--blue-50); color: var(--blue-900); border: 1px solid #bfdbfe; }
+    .st-ok { background: var(--green-100); color: var(--green-700); border: 1px solid #86efac; }
+    .st-warn { background: var(--amber-100); color: var(--amber-700); border: 1px solid #fcd34d; }
+    .st-err { background: var(--red-100); color: var(--red-700); border: 1px solid #fca5a5; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--slate-200); text-align: left; }
+    th { background: var(--blue-900); color: var(--white); white-space: nowrap; }
+    .empty { text-align: center; color: var(--slate-500); padding: 16px; }
+    .pill-ok { color: var(--green-700); font-weight: 700; }
+    .pill-err { color: var(--red-700); font-weight: 700; }
+    .pill-warn { color: var(--amber-700); font-weight: 700; }
+    .hint { font-size: 0.76rem; color: var(--slate-500); margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img id="logoImg" class="hidden" alt="Logo" />
+      <div style="min-width:0;">
+        <div id="schoolName" class="brand-title">SD Negeri Cipinang Cempedak 07</div>
+        <div class="brand-sub">Scanner Kamera Live (QR &amp; Barcode)</div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-yellow btn-sm" onclick="toggleConfig()">Koneksi</button>
+  </header>
+
+  <main class="container">
+    <!-- Pengaturan Koneksi Backend -->
+    <section id="configCard" class="card hidden">
+      <h2>
+        Pengaturan Koneksi Apps Script
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleConfig()">Tutup</button>
+      </h2>
+      <div class="field">
+        <label for="cfgUrl">URL Web App Apps Script (berakhiran /exec)</label>
+        <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="cfgToken">API_TOKEN</label>
+          <input id="cfgToken" type="password" placeholder="Tempel API_TOKEN dari sheet Pengaturan" />
+        </div>
+        <div class="field">
+          <label for="cfgPencatat">Nama Pencatat</label>
+          <input id="cfgPencatat" type="text" placeholder="mis. Pembina Pramuka" />
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" id="btnSaveCfg" class="btn btn-primary" onclick="saveAndConnect()">Simpan &amp; Hubungkan</button>
+        <button type="button" class="btn btn-outline" onclick="clearSavedConfig()">Reset</button>
+      </div>
+      <p class="hint">Tersimpan lokal di perangkat ini (localStorage), bukan di repositori GitHub.</p>
+    </section>
+
+    <!-- Kontrol Presensi & Kamera -->
+    <section class="card">
+      <h2>
+        Panel Pemindai
+        <span id="queueBadge" class="badge">Antrean: 0</span>
+      </h2>
+
+      <div class="grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="ekskulSelect">Ekstrakurikuler</label>
+          <select id="ekskulSelect" onchange="saveLastEkskul()">
+            <option value="">-- Hubungkan koneksi dulu --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tglInput">Tanggal</label>
+          <input id="tglInput" type="date" />
+        </div>
+        <div class="field">
+          <label for="statusSelect">Status</label>
+          <select id="statusSelect">
+            <option value="Hadir">Hadir</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Izin">Izin</option>
+            <option value="Alpa">Alpa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btnStartCam" class="btn btn-primary" onclick="startCamera()">Mulai Kamera</button>
+        <button type="button" id="btnStopCam" class="btn btn-danger hidden" onclick="stopCamera()">Hentikan</button>
+        <button type="button" id="btnSwitchCam" class="btn btn-outline" onclick="switchFacingMode()">Ganti Kamera</button>
+        <label for="photoScanInput" class="btn btn-outline" style="cursor:pointer;">Scan Foto</label>
+        <input id="photoScanInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFile(event)" />
+      </div>
+
+      <div id="readerWrap">
+        <div id="reader"></div>
+      </div>
+
+      <div id="statusBox" class="status-box st-info">Tekan "Mulai Kamera" untuk mengaktifkan pemindai QR &amp; Barcode.</div>
+
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--slate-200);">
+        <form onsubmit="return false;">
+          <label for="manualNisn">Cadangan: Input Manual / Scanner USB (Auto-Enter 10 digit)</label>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <input id="manualNisn" type="text" inputmode="numeric" placeholder="Ketik atau tembak NISN..." autocomplete="off" />
+            <button type="button" class="btn btn-yellow" onclick="scheduleManualInput(true)">Kirim</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Riwayat Sesi -->
+    <section class="card">
+      <h2>
+        Riwayat Scan (<span id="histCount">0</span>)
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearHistory()">Bersihkan</button>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Waktu</th><th>NISN</th><th>Nama Siswa</th><th>Kelas</th><th>Hasil</th></tr>
+          </thead>
+          <tbody id="histBody">
+            <tr><td colspan="5" class="empty">Belum ada kartu dipindai pada sesi ini.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'absensi_ekskul_cc07_scanner_cfg_v1';
+    const STORAGE_EKSKUL = 'absensi_ekskul_cc07_last_ekskul';
+    const COOLDOWN_MS = 3000;
+    const RETRY_DELAY_MS = 1800;
+    const PANJANG_NISN = 10;
+    const AUTO_ENTER_MS = 180;
+
+    let html5QrCode = null;
+    let isCameraRunning = false;
+    let facingMode = 'environment'; // 'environment' = belakang, 'user' = depan
+    let audioCtx = null;
+    let manualTimer = null;
+
+    let isSending = false;
+    const scanQueue = [];
+    const cooldownMap = new Map();
+    const sessionHistory = [];
+
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function todayLocal() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function setStatus(msg, type) {
+      const box = document.getElementById('statusBox');
+      box.textContent = msg;
+      box.className = 'status-box st-' + (type || 'info');
+    }
+
+    function updateQueueBadge() {
+      const total = scanQueue.length + (isSending ? 1 : 0);
+      document.getElementById('queueBadge').textContent = 'Antrean: ' + total;
+    }
+
+    function playBeep(ok) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = ok ? 'sine' : 'sawtooth';
+        osc.frequency.setValueAtTime(ok ? 880 : 280, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + (ok ? 0.1 : 0.25));
+      } catch (e) {}
+      if (navigator.vibrate) {
+        navigator.vibrate(ok ? 60 : [80, 60, 80]);
+      }
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { url: '', token: '', pencatat: 'Scanner HP' };
+      } catch (e) {
+        return { url: '', token: '', pencatat: 'Scanner HP' };
+      }
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    function toggleConfig(forceOpen) {
+      const card = document.getElementById('configCard');
+      if (forceOpen === true) card.classList.remove('hidden');
+      else if (forceOpen === false) card.classList.add('hidden');
+      else card.classList.toggle('hidden');
+    }
+
+    function fillConfigInputs(cfg) {
+      document.getElementById('cfgUrl').value = cfg.url || '';
+      document.getElementById('cfgToken').value = cfg.token || '';
+      document.getElementById('cfgPencatat').value = cfg.pencatat || 'Scanner HP';
+    }
+
+    function readHashConfig() {
+      if (!location.hash || location.hash.length < 2) return '';
+      const params = new URLSearchParams(location.hash.slice(1));
+      const url = params.get('url');
+      const token = params.get('token');
+      const pencatat = params.get('pencatat');
+      const ekskul = params.get('ekskul') || '';
+
+      if (url || token || pencatat) {
+        const cfg = loadConfig();
+        if (url) cfg.url = url.trim();
+        if (token) cfg.token = token.trim();
+        if (pencatat) cfg.pencatat = pencatat.trim();
+        saveConfig(cfg);
+        // Bersihkan fragment dari bilah alamat setelah tersimpan
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      return ekskul;
+    }
+
+    function saveLastEkskul() {
+      const val = document.getElementById('ekskulSelect').value;
+      if (val) localStorage.setItem(STORAGE_EKSKUL, val);
+    }
+
+    function clearSavedConfig() {
+      if (!confirm('Hapus pengaturan URL Web App dan API_TOKEN dari perangkat ini?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      fillConfigInputs({ url: '', token: '', pencatat: 'Scanner HP' });
+      document.getElementById('ekskulSelect').innerHTML = '<option value="">-- Hubungkan koneksi dulu --</option>';
+      setStatus('Pengaturan perangkat dihapus. Masukkan ulang URL dan token.', 'warn');
+    }
+
+    async function callApi(payload) {
+      const cfg = loadConfig();
+      if (!cfg.url || !cfg.token) {
+        throw new Error('URL Web App atau API_TOKEN belum diisi di menu Koneksi.');
+      }
+
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({}, payload, { token: cfg.token }))
+      });
+
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status + ' dari server Apps Script.');
+      }
+      return await res.json();
+    }
+
+    async function saveAndConnect() {
+      const url = document.getElementById('cfgUrl').value.trim();
+      const token = document.getElementById('cfgToken').value.trim();
+      const pencatat = document.getElementById('cfgPencatat').value.trim() || 'Scanner HP';
+
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        setStatus('URL harus diawali https://script.google.com/ dan berakhiran /exec.', 'err');
+        return;
+      }
+      if (!token) {
+        setStatus('API_TOKEN wajib diisi.', 'err');
+        return;
+      }
+
+      saveConfig({ url, token, pencatat });
+      await fetchInitData();
+    }
+
+    async function fetchInitData(preferredEkskul) {
+      const btn = document.getElementById('btnSaveCfg');
+      btn.disabled = true;
+      setStatus('Menghubungkan ke database sekolah...', 'info');
+
+      try {
+        const res = await callApi({ action: 'init' });
+        if (!res.ok) {
+          setStatus(res.message || 'Gagal terhubung ke Apps Script.', 'err');
+          toggleConfig(true);
+          return;
+        }
+
+        document.getElementById('schoolName').textContent = res.namaSekolah || 'SD Negeri Cipinang Cempedak 07';
+        if (res.logoUrl) {
+          const img = document.getElementById('logoImg');
+          img.src = res.logoUrl;
+          img.classList.remove('hidden');
+        }
+
+        const sel = document.getElementById('ekskulSelect');
+        const list = res.ekskulList || [];
+        if (!list.length) {
+          sel.innerHTML = '<option value="">(Belum ada ekskul aktif)</option>';
+        } else {
+          sel.innerHTML = list.map((e) => '<option value="' + esc(e.nama) + '">' + esc(e.nama) + '</option>').join('');
+          const want = preferredEkskul || localStorage.getItem(STORAGE_EKSKUL) || '';
+          if (want && Array.from(sel.options).some((o) => o.value === want)) {
+            sel.value = want;
+          }
+        }
+
+        toggleConfig(false);
+        setStatus('Terhubung! Pilih ekstrakurikuler lalu tekan "Mulai Kamera".', 'ok');
+      } catch (err) {
+        setStatus('Koneksi gagal: ' + err.message + '. Pastikan Web App di-deploy dengan akses "Siapa saja".', 'err');
+        toggleConfig(true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function ensureQrInstance() {
+      if (html5QrCode) return html5QrCode;
+      const opts = {};
+      if (typeof Html5QrcodeSupportedFormats !== 'undefined') {
+        opts.formatsToSupport = [
+          Html5QrcodeSupportedFormats.QR_CODE,
+          Html5QrcodeSupportedFormats.CODE_128
+        ];
+      }
+      html5QrCode = new Html5Qrcode('reader', opts);
+      return html5QrCode;
+    }
+
+    async function startCamera() {
+      if (!window.isSecureContext) {
+        setStatus('Kamera hanya aktif melalui alamat HTTPS (GitHub Pages / localhost).', 'err');
+        return;
+      }
+      if (typeof Html5Qrcode === 'undefined') {
+        setStatus('Pustaka kamera gagal dimuat. Periksa koneksi internet.', 'err');
+        return;
+      }
+
+      const btnStart = document.getElementById('btnStartCam');
+      const btnStop = document.getElementById('btnStopCam');
+      btnStart.disabled = true;
+
+      try {
+        const scanner = ensureQrInstance();
+        const config = {
+          fps: 10,
+          qrbox: (vw, vh) => ({
+            width: Math.floor(Math.min(vw * 0.85, 320)),
+            height: Math.floor(Math.min(vh * 0.55, 210))
+          }),
+          aspectRatio: 1.3333
+        };
+
+        await scanner.start(
+          { facingMode: facingMode },
+          config,
+          (decodedText) => {
+            enqueueScan(decodedText, 'Kamera Live');
+          },
+          () => {}
+        );
+
+        isCameraRunning = true;
+        btnStart.classList.add('hidden');
+        btnStop.classList.remove('hidden');
+        setStatus('Kamera aktif. Arahkan QR atau Barcode kartu siswa ke dalam kotak.', 'ok');
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('notallowed')) {
+          setStatus('Izin kamera ditolak browser. Buka ikon gembok di bilah alamat, pilih Izinkan Kamera, lalu muat ulang.', 'err');
+        } else {
+          setStatus('Gagal membuka kamera: ' + msg, 'err');
+        }
+      } finally {
+        btnStart.disabled = false;
+      }
+    }
+
+    async function stopCamera() {
+      if (!html5QrCode || !isCameraRunning) return;
+      try {
+        await html5QrCode.stop();
+      } catch (e) {}
+      isCameraRunning = false;
+      document.getElementById('btnStopCam').classList.add('hidden');
+      document.getElementById('btnStartCam').classList.remove('hidden');
+      setStatus('Kamera dihentikan.', 'info');
+    }
+
+    async function switchFacingMode() {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      if (isCameraRunning) {
+        await stopCamera();
+        await startCamera();
+      } else {
+        setStatus('Kamera diset ke ' + (facingMode === 'environment' ? 'Belakang' : 'Depan') + '. Tekan "Mulai Kamera".', 'info');
+      }
+    }
+
+    async function handlePhotoFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+
+      try {
+        if (isCameraRunning) await stopCamera();
+        const scanner = ensureQrInstance();
+        const decodedText = await scanner.scanFile(file, false);
+        if (decodedText) enqueueScan(decodedText, 'Foto QR/Barcode');
+      } catch (err) {
+        playBeep(false);
+        setStatus('Kode tidak terbaca dari foto. Pastikan fokus jelas dan tidak silau.', 'warn');
+      }
+    }
+
+    function enqueueScan(rawCode, metode) {
+      const kode = String(rawCode || '').trim();
+      if (!kode) return;
+
+      const ekskul = document.getElementById('ekskulSelect').value;
+      if (!ekskul) {
+        playBeep(false);
+        setStatus('Pilih ekstrakurikuler terlebih dahulu (atau periksa menu Koneksi).', 'err');
+        return;
+      }
+
+      const now = Date.now();
+      const key = ekskul + '|' + kode;
+      if (now - (cooldownMap.get(key) || 0) < COOLDOWN_MS) {
+        return; // Abaikan pindaian kartu sama dalam 3 detik
+      }
+
+      const cfg = loadConfig();
+      cooldownMap.set(key, now);
+      scanQueue.push({
+        key,
+        nisn: kode,
+        ekskul,
+        tanggal: document.getElementById('tglInput').value || todayLocal(),
+        status: document.getElementById('statusSelect').value || 'Hadir',
+        metode: metode || 'Kamera Live',
+        pencatat: cfg.pencatat || 'Scanner HP',
+        retryCount: 0
+      });
+
+      updateQueueBadge();
+      processQueue();
+    }
+
+    async function processQueue() {
+      if (isSending || !scanQueue.length) {
+        updateQueueBadge();
+        return;
+      }
+      isSending = true;
+      updateQueueBadge();
+
+      const item = scanQueue.shift();
+      setStatus('Mengirim presensi ' + item.nisn + ' (' + item.ekskul + ')...', 'info');
+
+      try {
+        const res = await callApi({
+          action: 'presensi',
+          nisn: item.nisn,
+          ekskul: item.ekskul,
+          status: item.status,
+          tanggal: item.tanggal,
+          metode: item.metode,
+          pencatat: item.pencatat
+        });
+
+        if (res && res.ok) {
+          playBeep(true);
+          setStatus(res.message || ('Presensi ' + item.nisn + ' berhasil.'), 'ok');
+          pushHistory({
+            waktu: (res.data && res.data.waktu) || new Date().toLocaleTimeString('id-ID', { hour12: false }),
+            nisn: (res.data && res.data.nisn) || item.nisn,
+            nama: (res.data && res.data.namaSiswa) || '-',
+            kelas: (res.data && res.data.kelas) || '-',
+            cls: 'pill-ok',
+            ket: item.status
+          });
+        } else if (res && res.lockTimeout && item.retryCount < 1) {
+          item.retryCount++;
+          scanQueue.unshift(item);
+          setStatus('Antrean server padat, mengirim ulang ' + item.nisn + ' otomatis...', 'warn');
+          await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+        } else {
+          const isDup = res && res.duplicate;
+          if (!isDup) cooldownMap.delete(item.key);
+          playBeep(false);
+          const msg = (res && res.message) || 'Gagal menyimpan presensi.';
+          setStatus(msg, isDup ? 'warn' : 'err');
+          pushHistory({
+            waktu: new Date().toLocaleTimeString('id-ID', { hour12: false }),
+            nisn: item.nisn,
+            nama: '-',
+            kelas: '-',
+            cls: isDup ? 'pill-warn' : 'pill-err',
+            ket: msg
+          });
+        }
+      } catch (err) {
+        cooldownMap.delete(item.key);
+        playBeep(false);
+        const msg = 'Gagal kirim: ' + err.message;
+        setStatus(msg, 'err');
+        pushHistory({
+          waktu: new Date().toLocaleTimeString('id-ID', { hour12: false }),
+          nisn: item.nisn,
+          nama: '-',
+          kelas: '-',
+          cls: 'pill-err',
+          ket: msg
+        });
+      } finally {
+        isSending = false;
+        updateQueueBadge();
+        if (scanQueue.length) processQueue();
+      }
+    }
+
+    function pushHistory(row) {
+      sessionHistory.unshift(row);
+      if (sessionHistory.length > 40) sessionHistory.pop();
+      document.getElementById('histCount').textContent = sessionHistory.length;
+      document.getElementById('histBody').innerHTML = sessionHistory.map((r) => (
+        '<tr>' +
+          '<td>' + esc(r.waktu) + '</td>' +
+          '<td>' + esc(r.nisn) + '</td>' +
+          '<td>' + esc(r.nama) + '</td>' +
+          '<td>' + esc(r.kelas) + '</td>' +
+          '<td class="' + esc(r.cls) + '">' + esc(r.ket) + '</td>' +
+        '</tr>'
+      )).join('');
+    }
+
+    function clearHistory() {
+      sessionHistory.length = 0;
+      document.getElementById('histCount').textContent = '0';
+      document.getElementById('histBody').innerHTML = '<tr><td colspan="5" class="empty">Belum ada kartu dipindai pada sesi ini.</td></tr>';
+    }
+
+    // Cadangan input manual / USB scanner auto-enter
+    const manualEl = document.getElementById('manualNisn');
+    function scheduleManualInput(immediate) {
+      const val = manualEl.value.trim();
+      if (!val) return;
+      clearTimeout(manualTimer);
+      const run = () => {
+        manualEl.value = '';
+        manualEl.focus();
+        enqueueScan(val, 'Manual/USB');
+      };
+      if (immediate) run();
+      else manualTimer = setTimeout(run, AUTO_ENTER_MS);
+    }
+    manualEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        scheduleManualInput(true);
+      }
+    });
+    manualEl.addEventListener('input', () => {
+      const v = manualEl.value.trim();
+      if (v.length === PANJANG_NISN && /^\d+$/.test(v)) scheduleManualInput(false);
+      else clearTimeout(manualTimer);
+    });
+
+    window.addEventListener('load', () => {
+      document.getElementById('tglInput').value = todayLocal();
+      const preferredEkskul = readHashConfig();
+      const cfg = loadConfig();
+      fillConfigInputs(cfg);
+
+      if (cfg.url && cfg.token) {
+        fetchInitData(preferredEkskul);
+      } else {
+        toggleConfig(true);
+        setStatus('Masukkan URL Web App Apps Script dan API_TOKEN terlebih dahulu.', 'info');
+      }
+    });
+  </script>
+</body>
+</html>
